@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>始皇帝北极巡狩</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #061018;
+      --gold: #c9a44a;
+      --ice: #e4eef3;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--navy);
+      overflow: hidden;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      color: var(--ice);
+    }
+    .stage {
+      position: fixed;
+      inset: 0;
+    }
+    .stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud {
+      position: fixed;
+      left: max(20px, env(safe-area-inset-left));
+      top: max(22px, env(safe-area-inset-top));
+      z-index: 2;
+      pointer-events: none;
+      max-width: min(42vw, 280px);
+    }
+    .hud h1 {
+      margin: 0;
+      font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+      font-size: clamp(28px, 4.4vw, 52px);
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      color: #f3e2b0;
+      text-shadow: 0 2px 18px rgba(0,0,0,.55);
+    }
+    .hud p {
+      margin: 10px 0 0;
+      font-size: clamp(12px, 1.3vw, 15px);
+      letter-spacing: 0.28em;
+      color: #c9d7df;
+      opacity: .82;
+    }
+    .seal {
+      position: fixed;
+      right: max(22px, env(safe-area-inset-right));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      width: 54px;
+      height: 54px;
+      border: 2px solid #b4232a;
+      color: #c42b32;
+      display: grid;
+      place-items: center;
+      font-family: "ZCOOL XiaoWei", serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      writing-mode: vertical-rl;
+      background: rgba(40, 8, 8, .35);
+      box-shadow: 0 0 0 1px rgba(180,35,42,.3), 0 8px 24px rgba(0,0,0,.35);
+      pointer-events: none;
+    }
+
+    /* motion */
+    .stars circle { animation: twinkle 3.6s ease-in-out infinite; }
+    .aurora { animation: aurora 11s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    .aurora.b { animation-delay: -4s; animation-duration: 14s; }
+    .aurora.c { animation-delay: -7s; animation-duration: 17s; }
+    .moon-halo { animation: pulse 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    .far { animation: pan 70s linear infinite; }
+    .mid { animation: pan 32s linear infinite; }
+    .near { animation: pan 18s linear infinite; }
+    .spray { animation: pan 12s linear infinite; }
+    .rider { animation: bob 1.05s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 80%; }
+    .emperor { animation: rider-bob 1.05s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .cape { animation: cape 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 90% 10%; }
+    .sleeve { animation: cape 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 10%; }
+    .liu { animation: sway 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+    .liu:nth-child(2n) { animation-delay: -.4s; }
+    .liu:nth-child(3n) { animation-delay: -.9s; }
+    .leg-a { animation: stride-a 1.05s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+    .leg-b { animation: stride-b 1.05s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+    .breath { animation: breath 2.1s ease-out infinite; transform-box: fill-box; transform-origin: 0% 80%; }
+    .breath.d2 { animation-delay: 1.05s; }
+    .spark { animation: sparkle 2.8s ease-in-out infinite; }
+    #snow circle { animation: fall 11s linear infinite; }
+
+    @keyframes pan {
+      from { transform: translateX(0); }
+      to { transform: translateX(-1600px); }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+      50% { transform: translateY(7px) rotate(0.9deg); }
+    }
+    @keyframes rider-bob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(4px) rotate(-1.2deg); }
+    }
+    @keyframes stride-a {
+      0%, 100% { transform: rotate(16deg); }
+      50% { transform: rotate(-20deg); }
+    }
+    @keyframes stride-b {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(17deg); }
+    }
+    @keyframes cape {
+      0%, 100% { transform: rotate(0deg) skewX(0deg); }
+      50% { transform: rotate(-7deg) skewX(-4deg); }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes aurora {
+      0%, 100% { transform: translateX(0) scaleY(1); opacity: .42; }
+      50% { transform: translateX(-90px) scaleY(1.18); opacity: .72; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: .18; }
+      50% { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: .55; }
+      50% { transform: scale(1.08); opacity: .85; }
+    }
+    @keyframes breath {
+      0% { opacity: 0; transform: translate(0,0) scale(.35); }
+      22% { opacity: .5; }
+      100% { opacity: 0; transform: translate(46px, -34px) scale(1.7); }
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: .15; }
+      50% { opacity: .95; }
+    }
+    @keyframes fall {
+      0% { transform: translate3d(0,-30px,0); opacity: 0; }
+      8% { opacity: .75; }
+      92% { opacity: .5; }
+      100% { transform: translate3d(40px, 980px, 0); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h1>始皇帝</h1>
+    <p>北极巡狩 · 驭熊开道</p>
+  </div>
+  <div class="seal">御极</div>
+
+  <div class="stage">
+    <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="秦始皇乘坐北极熊穿越极地冰原的动画">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#02060d" />
+          <stop offset="42%" stop-color="#0a1c33" />
+          <stop offset="72%" stop-color="#14384c" />
+          <stop offset="100%" stop-color="#1c4d5c" />
+        </linearGradient>
+        <linearGradient id="auroraG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3dffc2" stop-opacity=".0" />
+          <stop offset="35%" stop-color="#5fffd4" stop-opacity=".85" />
+          <stop offset="62%" stop-color="#86a6ff" stop-opacity=".55" />
+          <stop offset="100%" stop-color="#c084fc" stop-opacity=".0" />
+        </linearGradient>
+        <linearGradient id="auroraG2" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7cf7c9" stop-opacity="0" />
+          <stop offset="50%" stop-color="#4ade80" stop-opacity=".7" />
+          <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="moonG" cx="38%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fff6d8" />
+          <stop offset="55%" stop-color="#e7d7a2" />
+          <stop offset="100%" stop-color="#c4b27a" />
+        </radialGradient>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffe9a8" stop-opacity=".55" />
+          <stop offset="100%" stop-color="#ffe9a8" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="iceG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d5eaf3" />
+          <stop offset="45%" stop-color="#9ec2d4" />
+          <stop offset="100%" stop-color="#5d8aa2" />
+        </linearGradient>
+        <linearGradient id="iceDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8fb4c6" />
+          <stop offset="100%" stop-color="#3e6578" />
+        </linearGradient>
+        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fffcf4" />
+          <stop offset="38%" stop-color="#efe8d8" />
+          <stop offset="100%" stop-color="#c9c2b3" />
+        </linearGradient>
+        <linearGradient id="furSide" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f7f1e4" />
+          <stop offset="100%" stop-color="#9eafbb" />
+        </linearGradient>
+        <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2a1a0c" />
+          <stop offset="45%" stop-color="#120c08" />
+          <stop offset="100%" stop-color="#3a2410" />
+        </linearGradient>
+        <linearGradient id="goldL" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f0d78a" />
+          <stop offset="50%" stop-color="#c9a44a" />
+          <stop offset="100%" stop-color="#8a6a22" />
+        </linearGradient>
+        <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f6d3b4" />
+          <stop offset="100%" stop-color="#d59a72" />
+        </linearGradient>
+        <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#000" stop-opacity=".28" />
+          <stop offset="35%" stop-color="#000" stop-opacity="0" />
+          <stop offset="78%" stop-color="#000" stop-opacity="0" />
+          <stop offset="100%" stop-color="#000" stop-opacity=".42" />
+        </linearGradient>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="10" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <!-- repeating ice sheet -->
+        <g id="iceSheet">
+          <path d="M0,640 L80,610 180,630 300,590 430,625 560,580 700,620 840,575 980,625 1120,590 1260,630 1400,585 1520,620 1600,600 1600,900 0,900 Z" fill="url(#iceG)" />
+          <path d="M0,720 C180,700 260,760 420,735 580,710 700,780 880,745 1040,715 1200,790 1380,750 1500,728 1600,770 1600,770 L1600,900 0,900 Z" fill="url(#iceDark)" opacity=".85" />
+          <path d="M120,668 260,655 248,672 Z" fill="#eef7fb" opacity=".55" />
+          <path d="M640,650 790,636 776,658 Z" fill="#eef7fb" opacity=".4" />
+          <path d="M1180,662 1330,648 1316,670 Z" fill="#eef7fb" opacity=".5" />
+          <path d="M40,780 220,770" stroke="#d7ecf4" stroke-width="2" opacity=".25" />
+          <path d="M500,800 740,788" stroke="#d7ecf4" stroke-width="2" opacity=".2" />
+          <path d="M980,810 1210,796" stroke="#d7ecf4" stroke-width="2" opacity=".22" />
+        </g>
+        <g id="bergSheet">
+          <path d="M40,560 L90,430 150,470 190,390 250,520 250,640 40,640 Z" fill="#8eafc0" />
+          <path d="M90,430 L150,470 148,560 92,548 Z" fill="#d5e8f1" opacity=".55" />
+          <path d="M420,580 L470,455 530,500 560,420 640,560 640,650 420,650 Z" fill="#7fa3b6" />
+          <path d="M470,455 L530,500 528,590 472,575 Z" fill="#cfe3ee" opacity=".5" />
+          <path d="M980,570 L1040,410 1120,470 1160,360 1260,540 1260,650 980,650 Z" fill="#8aadc0" />
+          <path d="M1040,410 L1120,470 1115,575 1044,555 Z" fill="#d8edf6" opacity=".5" />
+          <path d="M1420,590 L1460,500 1510,530 1540,470 1590,560 1590,650 1420,650 Z" fill="#7b9eB3" />
+        </g>
+        <g id="fgIce">
+          <path d="M-40,820 C80,790 140,860 280,830 400,805 460,880 620,845 760,815 820,890 980,850 1120,818 1220,900 1380,860 1480,838 1560,890 1640,860 L1640,920 -40,920 Z" fill="#c5dde8" />
+          <path d="M80,848 L160,800 210,855 Z" fill="#edf6fa" />
+          <path d="M720,860 L790,808 850,868 Z" fill="#e5f1f6" />
+          <path d="M1280,870 L1360,815 1420,878 Z" fill="#edf6fa" />
+        </g>
+      </defs>
+
+      <!-- sky -->
+      <rect width="1600" height="900" fill="url(#sky)" />
+
+      <!-- stars -->
+      <g class="stars" fill="#f8fbff">
+        <circle cx="80" cy="70" r="1.4" style="animation-delay:-.2s" />
+        <circle cx="160" cy="40" r="1.1" style="animation-delay:-1.1s" />
+        <circle cx="250" cy="110" r="1.6" style="animation-delay:-.6s" />
+        <circle cx="340" cy="55" r="1.2" style="animation-delay:-2s" />
+        <circle cx="430" cy="90" r="1.8" style="animation-delay:-.4s" />
+        <circle cx="520" cy="30" r="1.1" style="animation-delay:-1.7s" />
+        <circle cx="610" cy="130" r="1.3" style="animation-delay:-2.4s" />
+        <circle cx="720" cy="48" r="1.5" style="animation-delay:-.9s" />
+        <circle cx="810" cy="100" r="1.2" style="animation-delay:-1.4s" />
+        <circle cx="900" cy="36" r="1.7" style="animation-delay:-2.8s" />
+        <circle cx="1010" cy="80" r="1.1" style="animation-delay:-.3s" />
+        <circle cx="1120" cy="44" r="1.4" style="animation-delay:-1.9s" />
+        <circle cx="1220" cy="120" r="1.2" style="animation-delay:-.7s" />
+        <circle cx="1380" cy="60" r="1.6" style="animation-delay:-2.2s" />
+        <circle cx="1480" cy="150" r="1.1" style="animation-delay:-1.3s" />
+        <circle cx="200" cy="200" r="1.0" style="animation-delay:-2.6s" />
+        <circle cx="1050" cy="180" r="1.3" style="animation-delay:-.5s" />
+        <circle cx="70" cy="250" r="1.1" style="animation-delay:-1.6s" />
+        <circle cx="1550" cy="90" r="1.4" style="animation-delay:-2.1s" />
+        <circle cx="670" cy="210" r="1.0" style="animation-delay:-.8s" />
+      </g>
+
+      <!-- moon -->
+      <g transform="translate(1240,128)">
+        <circle class="moon-halo" r="118" fill="url(#halo)" />
+        <circle r="62" fill="url(#moonG)" />
+        <circle cx="-18" cy="-8" r="14" fill="#d9c78e" opacity=".35" />
+        <circle cx="16" cy="12" r="9" fill="#d9c78e" opacity=".28" />
+        <circle cx="8" cy="-22" r="6" fill="#d9c78e" opacity=".22" />
+      </g>
+
+      <!-- aurora -->
+      <g filter="url(#soft)" opacity=".9">
+        <path class="aurora" d="M-80,210 C180,70 360,250 620,130 880,20 1080,210 1380,90 1520,30 1680,160 1760,110" fill="none" stroke="url(#auroraG)" stroke-width="90" stroke-linecap="round" />
+        <path class="aurora b" d="M-40,280 C220,150 480,320 760,190 1040,70 1260,260 1600,150" fill="none" stroke="url(#auroraG2)" stroke-width="70" stroke-linecap="round" />
+        <path class="aurora c" d="M80,160 C300,40 540,190 800,80 1100,-20 1340,140 1700,60" fill="none" stroke="url(#auroraG)" stroke-width="50" stroke-linecap="round" />
+      </g>
+
+      <!-- distant range -->
+      <g class="far" opacity=".7">
+        <path d="M0,560 L80,480 140,520 220,430 300,500 380,400 470,490 560,420 640,500 740,380 860,500 940,440 1040,520 1140,410 1260,510 1360,450 1480,530 1600,470 1600,650 0,650 Z" fill="#1b3a4c" />
+        <path d="M1600,560 L1680,480 1740,520 1820,430 1900,500 1980,400 2070,490 2160,420 2240,500 2340,380 2460,500 2540,440 2640,520 2740,410 2860,510 2960,450 3080,530 3200,470 3200,650 1600,650 Z" fill="#1b3a4c" />
+      </g>
+
+      <!-- icebergs -->
+      <g class="mid">
+        <use href="#bergSheet" />
+        <use href="#bergSheet" x="1600" />
+      </g>
+
+      <!-- ice field -->
+      <g class="near">
+        <use href="#iceSheet" />
+        <use href="#iceSheet" x="1600" />
+      </g>
+
+      <!-- reflection of rider -->
+      <g transform="translate(690,798) scale(1.08,-0.28)" opacity=".18">
+        <ellipse cx="40" cy="40" rx="210" ry="70" fill="#0a2030" />
+      </g>
+
+      <!-- RIDER: Qin Shi Huang on polar bear -->
+      <g class="rider" transform="translate(690,478) scale(1.08)">
+        <!-- far legs -->
+        <g class="leg-b" transform="translate(-118,58)">
+          <path d="M0,0 C-6,28 -4,52 6,78" fill="none" stroke="#c9c0b2" stroke-width="26" stroke-linecap="round" />
+          <ellipse cx="10" cy="86" rx="22" ry="11" fill="#efe8da" />
+          <ellipse cx="18" cy="88" rx="8" ry="5" fill="#d7c4b0" />
+        </g>
+        <g class="leg-a" transform="translate(78,52)">
+          <path d="M0,0 C4,30 8,56 2,80" fill="none" stroke="#c9c0b2" stroke-width="24" stroke-linecap="round" />
+          <ellipse cx="4" cy="88" rx="21" ry="11" fill="#efe8da" />
+          <ellipse cx="12" cy="90" rx="8" ry="5" fill="#d7c4b0" />
+        </g>
+
+        <!-- bear body -->
+        <g>
+          <path d="M-175,18
+                   C-190,-8 -170,-58 -40,-72
+                   C40,-82 110,-62 138,-22
+                   C152,-4 158,22 138,48
+                   C112,78 20,88 -90,82
+                   C-150,78 -170,48 -175,18 Z" fill="url(#fur)" />
+          <path d="M-150,28 C-140,62 -40,78 50,70 C100,64 130,44 128,28 C90,52 10,62 -70,54 C-120,48 -145,36 -150,28 Z" fill="#b7c3cc" opacity=".45" />
+          <path d="M-40,-70 C20,-78 90,-58 126,-18 C80,-48 10,-58 -40,-52 Z" fill="#fffdf8" opacity=".55" />
+          <!-- hip -->
+          <ellipse cx="-118" cy="18" rx="48" ry="40" fill="#e7dfd0" />
+          <!-- shoulder -->
+          <ellipse cx="70" cy="8" rx="44" ry="38" fill="#efe7d8" />
+          <!-- tail -->
+          <path d="M-172,8 C-198,4 -206,22 -190,30 C-176,36 -168,22 -172,8 Z" fill="#e6ddd0" />
+        </g>
+
+        <!-- neck + head -->
+        <g transform="translate(118,-18)">
+          <path d="M-10,10 C20,-28 78,-38 118,-8 C138,8 142,28 124,40 C100,54 58,48 22,38 C4,32 -16,28 -10,10 Z" fill="url(#furSide)" />
+          <!-- ear -->
+          <ellipse cx="28" cy="-28" rx="14" ry="16" fill="#efe6d6" />
+          <ellipse cx="28" cy="-26" rx="7" ry="8" fill="#d7b09a" />
+          <!-- snout -->
+          <ellipse cx="108" cy="12" rx="38" ry="22" fill="#f4eee3" />
+          <ellipse cx="128" cy="18" rx="18" ry="12" fill="#ece4d6" />
+          <!-- nose -->
+          <ellipse cx="144" cy="12" rx="9" ry="7" fill="#1c1612" />
+          <ellipse cx="141" cy="10" rx="3" ry="2" fill="#4a4038" />
+          <!-- mouth -->
+          <path d="M118,24 C128,30 138,28 144,22" fill="none" stroke="#6b5b50" stroke-width="1.6" stroke-linecap="round" />
+          <!-- eye -->
+          <ellipse cx="72" cy="-2" rx="7" ry="6" fill="#f7f3ea" />
+          <ellipse cx="74" cy="-1" rx="3.4" ry="3.4" fill="#1b1612" />
+          <circle cx="75.2" cy="-2.2" r="1.1" fill="#fff" />
+          <path d="M60,-10 Q72,-14 84,-8" fill="none" stroke="#3a322c" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+
+        <!-- near legs -->
+        <g class="leg-a" transform="translate(-62,62)">
+          <path d="M0,0 C-8,32 -6,58 8,84" fill="none" stroke="#ece4d4" stroke-width="28" stroke-linecap="round" />
+          <ellipse cx="14" cy="92" rx="24" ry="12" fill="#f7f1e6" />
+          <ellipse cx="24" cy="94" rx="9" ry="5.5" fill="#d9c3ae" />
+          <path d="M30,90 38,86" stroke="#c4a790" stroke-width="2" />
+        </g>
+        <g class="leg-b" transform="translate(108,56)">
+          <path d="M0,0 C6,30 10,58 0,84" fill="none" stroke="#ece4d4" stroke-width="26" stroke-linecap="round" />
+          <ellipse cx="2" cy="92" rx="23" ry="12" fill="#f7f1e6" />
+          <ellipse cx="12" cy="94" rx="9" ry="5.5" fill="#d9c3ae" />
+        </g>
+
+        <!-- breath -->
+        <g transform="translate(255,-8)">
+          <ellipse class="breath" cx="8" cy="0" rx="16" ry="9" fill="#eaf4f8" />
+          <ellipse class="breath d2" cx="18" cy="-6" rx="12" ry="7" fill="#eaf4f8" />
+        </g>
+
+        <!-- EMPEROR -->
+        <g class="emperor" transform="translate(-8,-128)">
+          <!-- cape -->
+          <path class="cape" d="M-8,36 C-70,48 -120,90 -138,150 C-90,128 -40,118 8,108 C18,80 14,52 -8,36 Z" fill="#1a0e08" />
+          <path class="cape" d="M-20,50 C-80,70 -110,120 -118,148 C-70,132 -20,122 10,112" fill="none" stroke="#c9a44a" stroke-width="1.4" opacity=".7" />
+
+          <!-- sitting robe -->
+          <path d="M-28,40
+                   C-48,70 -58,120 -36,168
+                   C-10,158 40,160 78,172
+                   C92,120 84,72 52,42
+                   C38,30 10,22 -28,40 Z" fill="url(#robe)" />
+          <!-- inner yellow -->
+          <path d="M-4,48 C0,90 8,128 18,158 C32,154 48,156 58,160 C50,110 40,70 22,50 Z" fill="#e2c56a" />
+          <!-- red collar -->
+          <path d="M-10,38 C2,32 22,30 36,38 C28,52 8,54 -6,50 Z" fill="#8e1d1d" />
+          <!-- gold dragon line -->
+          <path d="M-6,70 C12,62 28,78 22,96 C16,112 36,118 48,108" fill="none" stroke="url(#goldL)" stroke-width="2.2" />
+          <path d="M8,88 C18,84 24,92 20,98" fill="none" stroke="#e6c56a" stroke-width="1.4" />
+          <!-- belt -->
+          <rect x="-18" y="108" width="72" height="10" rx="2" fill="#c9a44a" />
+          <rect x="10" y="106" width="14" height="14" fill="#1f6b4a" stroke="#e6c56a" stroke-width="1.2" />
+
+          <!-- left arm + sleeve -->
+          <g class="sleeve" transform="translate(48,52)">
+            <path d="M0,0 C22,10 48,28 62,58 C44,62 18,40 2,22 Z" fill="#1a1008" />
+            <path d="M48,48 C62,70 58,88 44,92 C40,78 42,62 48,48 Z" fill="#8e1d1d" />
+            <!-- hand + jade gui -->
+            <ellipse cx="46" cy="96" rx="8" ry="7" fill="url(#skin)" />
+            <rect x="40" y="72" width="10" height="36" rx="2" fill="#3d8b6e" stroke="#cfe7d8" stroke-width="1" />
+            <path d="M40,72 L45,64 50,72 Z" fill="#3d8b6e" />
+          </g>
+
+          <!-- right arm holding sword -->
+          <g transform="translate(-30,58)">
+            <path d="M8,0 C-18,22 -28,60 -18,96" fill="none" stroke="#1a1008" stroke-width="18" stroke-linecap="round" />
+            <ellipse cx="-16" cy="100" rx="8" ry="7" fill="url(#skin)" />
+            <!-- Qin sword -->
+            <g transform="rotate(-18 -16 100)">
+              <rect x="-22" y="20" width="10" height="92" rx="2" fill="#8aa0aa" />
+              <rect x="-24" y="18" width="14" height="8" fill="#c9a44a" />
+              <rect x="-20" y="108" width="6" height="18" fill="#3a2a18" />
+              <circle cx="-17" cy="128" r="4" fill="#c9a44a" />
+            </g>
+          </g>
+
+          <!-- head -->
+          <g transform="translate(8,8)">
+            <ellipse cx="10" cy="4" rx="22" ry="26" fill="url(#skin)" />
+            <!-- ear -->
+            <ellipse cx="-10" cy="6" rx="6" ry="8" fill="#e2b48e" />
+            <!-- hair -->
+            <path d="M-8,-18 C-4,-30 16,-34 28,-20 C30,-8 24,-2 18,0 C8,-10 -8,-8 -8,-18 Z" fill="#1a1410" />
+            <!-- brow -->
+            <path d="M6,-6 Q18,-10 26,-4" fill="none" stroke="#2a2018" stroke-width="2.2" stroke-linecap="round" />
+            <!-- eye -->
+            <path d="M12,-1 Q20,-4 26,0" fill="none" stroke="#1a1410" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="21" cy="-0.5" r="1.4" fill="#1a1410" />
+            <!-- nose -->
+            <path d="M24,2 L30,10" fill="none" stroke="#c48a66" stroke-width="1.6" stroke-linecap="round" />
+            <!-- mouth stern -->
+            <path d="M16,16 Q24,14 30,16" fill="none" stroke="#a06650" stroke-width="1.5" stroke-linecap="round" />
+            <!-- mustache -->
+            <path d="M14,14 C8,20 6,24 10,26" fill="none" stroke="#1a1410" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M26,14 C36,18 40,22 38,26" fill="none" stroke="#1a1410" stroke-width="2.4" stroke-linecap="round" />
+            <!-- goatee -->
+            <path d="M22,20 C20,34 24,42 28,36 C26,28 26,22 22,20 Z" fill="#1a1410" />
+            <!-- sideburn -->
+            <path d="M-6,-6 C-10,8 -6,20 0,18 C0,6 -2,-2 -6,-6 Z" fill="#1a1410" />
+          </g>
+
+          <!-- mianliu crown -->
+          <g transform="translate(-6,-36)">
+            <rect x="0" y="10" width="52" height="16" rx="1" fill="#1a1410" stroke="url(#goldL)" stroke-width="2" />
+            <rect x="-4" y="6" width="62" height="8" rx="1" fill="#0e0c0a" stroke="#c9a44a" stroke-width="1.6" />
+            <rect x="20" y="24" width="12" height="10" fill="#c9a44a" />
+            <!-- hanging beads -->
+            <g class="liu" transform="translate(4,14)">
+              <line x1="0" y1="0" x2="-2" y2="46" stroke="#c9a44a" stroke-width="1" />
+              <circle cx="-0.4" cy="8" r="3" fill="#f5f0e6" />
+              <circle cx="-0.8" cy="16" r="3" fill="#2f6b56" />
+              <circle cx="-1.2" cy="24" r="3" fill="#9b2c2c" />
+              <circle cx="-1.6" cy="32" r="3" fill="#f5f0e6" />
+              <circle cx="-2" cy="40" r="3" fill="#2f6b56" />
+            </g>
+            <g class="liu" transform="translate(14,14)">
+              <line x1="0" y1="0" x2="1" y2="50" stroke="#c9a44a" stroke-width="1" />
+              <circle cy="8" r="3" fill="#2f6b56" />
+              <circle cx=".3" cy="16" r="3" fill="#f5f0e6" />
+              <circle cx=".5" cy="24" r="3" fill="#9b2c2c" />
+              <circle cx=".7" cy="32" r="3" fill="#2f6b56" />
+              <circle cx=".9" cy="40" r="3" fill="#f5f0e6" />
+              <circle cx="1" cy="48" r="3" fill="#9b2c2c" />
+            </g>
+            <g class="liu" transform="translate(26,14)">
+              <line x1="0" y1="0" x2="0" y2="54" stroke="#c9a44a" stroke-width="1" />
+              <circle cy="8" r="3.1" fill="#f5f0e6" />
+              <circle cy="16" r="3.1" fill="#9b2c2c" />
+              <circle cy="24" r="3.1" fill="#2f6b56" />
+              <circle cy="32" r="3.1" fill="#f5f0e6" />
+              <circle cy="40" r="3.1" fill="#9b2c2c" />
+              <circle cy="48" r="3.1" fill="#2f6b56" />
+            </g>
+            <g class="liu" transform="translate(38,14)">
+              <line x1="0" y1="0" x2="-1" y2="50" stroke="#c9a44a" stroke-width="1" />
+              <circle cy="8" r="3" fill="#9b2c2c" />
+              <circle cy="16" r="3" fill="#2f6b56" />
+              <circle cy="24" r="3" fill="#f5f0e6" />
+              <circle cy="32" r="3" fill="#9b2c2c" />
+              <circle cy="40" r="3" fill="#2f6b56" />
+              <circle cy="48" r="3" fill="#f5f0e6" />
+            </g>
+            <g class="liu" transform="translate(48,14)">
+              <line x1="0" y1="0" x2="2" y2="44" stroke="#c9a44a" stroke-width="1" />
+              <circle cy="8" r="3" fill="#2f6b56" />
+              <circle cx=".5" cy="16" r="3" fill="#f5f0e6" />
+              <circle cx="1" cy="24" r="3" fill="#9b2c2c" />
+              <circle cx="1.4" cy="32" r="3" fill="#2f6b56" />
+              <circle cx="1.8" cy="40" r="3" fill="#f5f0e6" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ice sparkles near paws -->
+      <g fill="#fff" class="spark">
+        <circle cx="620" cy="690" r="2.2" />
+        <circle cx="840" cy="702" r="1.6" style="animation-delay:-.6s" />
+        <circle cx="760" cy="678" r="1.8" style="animation-delay:-1.2s" />
+        <circle cx="900" cy="710" r="1.4" style="animation-delay:-1.8s" />
+      </g>
+
+      <!-- foreground ice -->
+      <g class="spray">
+        <use href="#fgIce" />
+        <use href="#fgIce" x="1600" />
+      </g>
+
+      <!-- snow -->
+      <g id="snow" fill="#fff"></g>
+
+      <!-- vignette -->
+      <rect width="1600" height="900" fill="url(#vignette)" pointer-events="none" />
+
+      <!-- vertical inscription -->
+      <g transform="translate(1518,210)" fill="#e9d9a4" opacity=".82">
+        <text x="0" y="0" writing-mode="tb" font-family="ZCOOL XiaoWei, Noto Serif SC, serif" font-size="22" letter-spacing="8">朕扫六合</text>
+        <text x="0" y="130" writing-mode="tb" font-family="ZCOOL XiaoWei, Noto Serif SC, serif" font-size="22" letter-spacing="8">亦当御极北</text>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    (function () {
+      var g = document.getElementById("snow");
+      if (!g) return;
+      var ns = "http://www.w3.org/2000/svg";
+      for (var i = 0; i < 42; i++) {
+        var c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", String(Math.random() * 1600));
+        c.setAttribute("cy", "-16");
+        c.setAttribute("r", String(1.1 + Math.random() * 2.6));
+        c.setAttribute("opacity", String(0.35 + Math.random() * 0.5));
+        c.style.animationDuration = 7 + Math.random() * 10 + "s";
+        c.style.animationDelay = -Math.random() * 16 + "s";
+        g.appendChild(c);
+      }
+    })();
+  </script>
+</body>
+</html>
